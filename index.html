@@ -1,0 +1,934 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Shield, 
+  MessageSquare, 
+  Layers, 
+  FileCheck, 
+  Globe, 
+  CheckCircle2, 
+  ArrowRight, 
+  Search, 
+  TrendingUp, 
+  Briefcase, 
+  Lock, 
+  ChevronRight, 
+  Clock, 
+  Scale, 
+  Check,
+  Building,
+  Anchor,
+  TreePine,
+  Coffee,
+  Sparkles
+} from 'lucide-react';
+
+const customStyles = `
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee-slow {
+    display: flex;
+    width: max-content;
+    animation: marquee 45s linear infinite;
+  }
+  .animate-marquee-slow:hover {
+    animation-play-state: paused;
+  }
+  .glow-crimson {
+    box-shadow: 0 0 25px rgba(178, 30, 41, 0.35);
+  }
+  .glow-crimson-sm {
+    box-shadow: 0 0 12px rgba(178, 30, 41, 0.2);
+  }
+  .bg-radial-glow {
+    background: radial-gradient(circle at 50% 50%, rgba(77, 14, 22, 0.45) 0%, rgba(12, 12, 14, 0) 70%);
+  }
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: #0C0C0E;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #2D0B12;
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #B21E29;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+`;
+
+const TRANSLATIONS = {
+  en: {
+    heroTitle: "The Digital Tongkonan for Sovereign Global B2B Trade.",
+    heroSubtitle: "Connect. Negotiate. Settle.",
+    heroDesc: "A multi-sector trading ecosystem where global enterprise buyers and South Sulawesi wholesale producers execute high-volume contracts through secure, real-time cryptographic negotiation.",
+    getStarted: "Register as Trader",
+    exploreMarket: "Explore Directory",
+    activeSellers: "Verified Producers",
+    activeBuyers: "Procurement Officers",
+    secTitle: "Multi-Sector Directory",
+    secSub: "Browse direct wholesale listings secured by Toraja smart contract escrows.",
+    chatTitle: "Split-Screen Negotiation Desk",
+    chatSub: "Experience real-time contract building. Tweak inputs in the chat or the dynamic invoice ledger to lock values instantly.",
+    verifiedBadge: "VERIFIED CORP",
+    escrowTitle: "Secure Digital Escrow Ledger",
+    escrowSub: "Cryptographic escrow guarantees protection under Indonesian maritime & trade laws."
+  },
+  id: {
+    heroTitle: "Tongkonan Digital untuk Perdagangan B2B Global.",
+    heroSubtitle: "Hubungkan. Negosiasikan. Sepakati.",
+    heroDesc: "Ekosistem perdagangan multi-sektor di mana pembeli korporat global dan produsen grosir Sulawesi Selatan mengeksekusi kontrak volume tinggi melalui negosiasi kriptografi real-time yang aman.",
+    getStarted: "Daftar sebagai Pedagang",
+    exploreMarket: "Jelajahi Direktori",
+    activeSellers: "Produsen Terverifikasi",
+    activeBuyers: "Petugas Pengadaan",
+    secTitle: "Direktori Multi-Sektor",
+    secSub: "Telusuri daftar grosir langsung yang diamankan oleh escrow kontrak pintar Toraja.",
+    chatTitle: "Meja Negosiasi Layar-Terpisah",
+    chatSub: "Rasakan pembuatan kontrak waktu nyata. Sesuaikan input di obrolan atau buku besar faktur dinamis untuk mengunci nilai secara instan.",
+    verifiedBadge: "KORPORASI TERVERIFIKASI",
+    escrowTitle: "Buku Besar Escrow Digital Aman",
+    escrowSub: "Escrow kriptografis menjamin perlindungan di bawah hukum maritim & perdagangan Indonesia."
+  }
+};
+
+const SECTORS = [
+  {
+    id: 'agriculture',
+    titleEN: 'Agriculture & Specialty Coffee',
+    titleID: 'Pertanian & Kopi Spesialti',
+    icon: Coffee,
+    activeTraders: 342,
+    volume: '4,200 Metric Tons / Month',
+    accentColor: '#B21E29',
+    products: [
+      { name: 'Toraja Arabica Grade 1 (Washed Green Beans)', price: '$6.40', unit: 'kg', minOrder: '5,000 kg', rating: '4.9 (48 audits)' },
+      { name: 'Organic Clove Buds (Dry, Hand-Selected)', price: '$8.20', unit: 'kg', minOrder: '1,500 kg', rating: '4.8 (12 audits)' },
+      { name: 'Toraja Robusta Premium Specialty', price: '$4.10', unit: 'kg', minOrder: '10,000 kg', rating: '4.7 (29 audits)' }
+    ]
+  },
+  {
+    id: 'textiles',
+    titleEN: 'Heritage Textiles & Premium Ikat',
+    titleID: 'Tekstil Warisan & Tenun Ikat',
+    icon: Sparkles,
+    activeTraders: 84,
+    volume: '2,850 Pieces / Month',
+    accentColor: '#9D1E2A',
+    products: [
+      { name: 'Hand-Woven Saqdan Ikat (Genuine Silk)', price: '$120.00', unit: 'pc', minOrder: '50 pcs', rating: '5.0 (31 audits)' },
+      { name: 'Traditional Paruki Weaves (Natural Dye)', price: '$85.00', unit: 'pc', minOrder: '100 pcs', rating: '4.9 (18 audits)' },
+      { name: 'Toraja Cotton Canvas (Hand-Spun Roll)', price: '$14.00', unit: 'meter', minOrder: '500 m', rating: '4.6 (8 audits)' }
+    ]
+  },
+  {
+    id: 'forestry',
+    titleEN: 'Industrial Forestry & Raw Materials',
+    titleID: 'Kehutanan Industri & Bahan Baku',
+    icon: TreePine,
+    activeTraders: 112,
+    volume: '14,500 Cubic Meters / Month',
+    accentColor: '#3D5E3A',
+    products: [
+      { name: 'Sustainably Sourced Teak Timber Logs', price: '$450.00', unit: 'm³', minOrder: '25 m³', rating: '4.8 (55 audits)' },
+      { name: 'High-Yield Bamboo Pulp Rolls (Grade A)', price: '$380.00', unit: 'ton', minOrder: '10 tons', rating: '4.7 (14 audits)' },
+      { name: 'Natural Damar Resin (Premium Crystal)', price: '$2.10', unit: 'kg', minOrder: '5,000 kg', rating: '4.9 (40 audits)' }
+    ]
+  },
+  {
+    id: 'logistics',
+    titleEN: 'Maritime & Land Cargo Networks',
+    titleID: 'Jaringan Kargo Laut & Darat',
+    icon: Anchor,
+    activeTraders: 145,
+    volume: '230 Multi-Modal Runs / Month',
+    accentColor: '#2D4E6E',
+    products: [
+      { name: 'Makassar Port to Toraja Bulk Container', price: '$1,200.00', unit: 'trip', minOrder: '1 trip', rating: '4.9 (110 audits)' },
+      { name: 'Refrigerated Cold-Chain Transit (LCL)', price: '$0.85', unit: 'km/ton', minOrder: '250 km', rating: '4.8 (64 audits)' },
+      { name: 'Customs Brokerage & Port Manifest Clearance', price: '$400.00', unit: 'file', minOrder: '1 file', rating: '5.0 (202 audits)' }
+    ]
+  }
+];
+
+export default function App() {
+  const [lang, setLang] = useState('en');
+  const [selectedSector, setSelectedSector] = useState('agriculture');
+  const [searchTerm, setSearchTerm] = useState('');
+  
+  const [rfqProduct, setRfqProduct] = useState('Toraja Arabica Grade 1');
+  const [rfqPrice, setRfqPrice] = useState('6.25');
+  const [rfqQuantity, setRfqQuantity] = useState('8500');
+  const [rfqTerms, setRfqTerms] = useState('FOB Port of Makassar');
+  const [isLocked, setIsLocked] = useState(false);
+  const [simulationStep, setSimulationStep] = useState(0); // 0: draft, 1: negotiated, 2: locked/escrow
+  
+  const [chatLog, setChatLog] = useState([
+    {
+      sender: 'buyer',
+      name: 'Elena Rostova (Global Import Group, EU)',
+      time: '17:40',
+      message: "Hello Yunus, we are reviewing Toraja Arabica lots for our European custom roaster distribution network. What is your competitive rate for immediate delivery?"
+    },
+    {
+      sender: 'seller',
+      name: 'Yunus Rombe (Kopi Toraja Cooperative)',
+      time: '17:42',
+      message: "Greetings Elena. We have 45 metric tons of premium washed Arabica Grade 1 organic-certified green beans ready in our central Rantepao dry storage. Standard wholesale is $6.40/kg, but let us structure a custom escrow proposal."
+    }
+  ]);
+
+  const [selectedVerificationTier, setSelectedVerificationTier] = useState('gold');
+
+  const [emailInput, setEmailInput] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [activeTab, setActiveTab] = useState('live-order'); // 'live-order' or 'terms'
+
+  const t = TRANSLATIONS[lang];
+
+  const triggerProposalUpdate = (newPrice, newQty, newTerms) => {
+    setRfqPrice(newPrice);
+    setRfqQuantity(newQty);
+    setRfqTerms(newTerms);
+    
+    // Add custom message showing the auto-generated contract update
+    const calculatedTotal = (parseFloat(newPrice) * parseFloat(newQty)).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    const proposalMsg = {
+      sender: 'buyer',
+      name: 'Elena Rostova (Global Import Group, EU)',
+      time: '17:45',
+      message: `I have updated the digital contract draft to ${newQty} kg at ${newPrice}/kg. Total value of ${calculatedTotal}, shipping via ${newTerms}. Please check the Order Book on the right.`
+    };
+
+    setChatLog(prev => [...prev, proposalMsg]);
+    setSimulationStep(1);
+
+    // Simulate merchant acceptance after a tiny lag
+    setTimeout(() => {
+      const responseMsg = {
+        sender: 'seller',
+        name: 'Yunus Rombe (Kopi Toraja Cooperative)',
+        time: '17:46',
+        message: "These updated trade parameters look correct and accommodate our current logistic timelines. Let us lock the smart contract to dispatch the secure escrow address."
+      };
+      setChatLog(prev => [...prev, responseMsg]);
+    }, 1200);
+  };
+
+  const lockSmartContract = () => {
+    setIsLocked(true);
+    setSimulationStep(2);
+    const successMsg = {
+      sender: 'system',
+      name: 'Toraja B2B Trust Core',
+      time: '17:47',
+      message: "🔐 Contract cryptographically verified & logged. Smart escrow address generated: 0x99A...FEE2. Awaiting multi-sig buyer funding."
+    };
+    setChatLog(prev => [...prev, successMsg]);
+  };
+
+  const resetNegotiation = () => {
+    setRfqPrice('6.25');
+    setRfqQuantity('8500');
+    setRfqTerms('FOB Port of Makassar');
+    setIsLocked(false);
+    setSimulationStep(0);
+    setChatLog([
+      {
+        sender: 'buyer',
+        name: 'Elena Rostova (Global Import Group, EU)',
+        time: '17:40',
+        message: "Hello Yunus, we are reviewing Toraja Arabica lots for our European custom roaster distribution network. What is your competitive rate for immediate delivery?"
+      },
+      {
+        sender: 'seller',
+        name: 'Yunus Rombe (Kopi Toraja Cooperative)',
+        time: '17:42',
+        message: "Greetings Elena. We have 45 metric tons of premium washed Arabica Grade 1 organic-certified green beans ready in our central Rantepao dry storage. Standard wholesale is $6.40/kg, but let us structure a custom escrow proposal."
+      }
+    ]);
+  };
+
+  const handleRegisterSubmit = (e) => {
+    e.preventDefault();
+    if (emailInput) {
+      setIsSubmitted(true);
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setEmailInput('');
+      }, 5000);
+    }
+  };
+
+  return (
+    <div className="bg-[#0C0C0E] text-white font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-[#B21E29] selection:text-white">
+      <style>{customStyles}</style>
+
+      {}
+      <div className="w-full h-1.5 bg-gradient-to-r from-[#B21E29] via-[#4D141A] to-[#B21E29] relative z-50"></div>
+
+      {}
+      <div className="bg-[#121214] border-b border-[#2D0B12] text-[11px] font-mono tracking-widest py-2 overflow-hidden text-[#A0A0A0] relative z-40">
+        <div className="animate-marquee-slow whitespace-nowrap flex items-center gap-16 uppercase">
+          <span className="flex items-center text-[#B21E29] font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#B21E29] animate-ping mr-2 inline-block" />
+            LIVE SOUTHEAST SULAWESI PORT LOGISTICS TICKER:
+          </span>
+          <span>🚢 CARGO MV RANTEPAO ➔ SG CONTAINER HOLD (AUDITED ESCROW) @ $148,000</span>
+          <span>☕ 8,500 KG TORAJA ARABICA G1 ➔ ROTTERDAM PORT (CONTRACT LOCKED)</span>
+          <span>🧵 120 PREMIUM SILK IKAT BOLTS ➔ TOKYO DIRECT (CUSTOMS CLEARED)</span>
+          <span>🪵 45 m³ TEAK LOGS ➔ SURABAYA FREIGHTWAY (SGS STANDARDS VERIFIED)</span>
+          <span>⚓ MULTI-MODAL LOGISTICS RUN ID #84990 ➔ MAKASSAR SEA HARBOR ACTIVE</span>
+        </div>
+      </div>
+
+      {}
+      <header className="sticky top-0 z-40 bg-[#0C0C0E]/90 backdrop-blur-md border-b border-[#2D0B12]/60 py-4 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          
+          {/* Logo with Stylized Tongkonan Roof Vector Icon */}
+          <a href="#" className="flex items-center gap-3 group">
+            <div className="relative w-11 h-11 flex items-center justify-center bg-gradient-to-br from-[#4D141A] to-[#0C0C0E] border border-[#B21E29] rounded-lg overflow-hidden">
+              <svg viewBox="0 0 120 120" className="w-9 h-9 text-[#B21E29] group-hover:text-red-400 transition-colors duration-300" fill="none" stroke="currentColor" strokeWidth="6">
+                <path d="M15 80 Q60 30 105 80 Q60 55 15 80 Z" fill="currentColor" fillOpacity="0.15"/>
+                <path d="M60 55 L60 95" strokeWidth="4"/>
+                <path d="M35 73 L35 90 M85 73 L85 90" strokeWidth="3" />
+                <path d="M10 95 L110 95" strokeWidth="2" strokeDasharray="4,2"/>
+              </svg>
+            </div>
+            <div>
+              <span className="font-black text-lg tracking-wider text-white uppercase block">TORAJA <span className="text-[#B21E29]">TRADING</span></span>
+              <span className="text-[9px] text-[#A0A0A0] tracking-widest block uppercase -mt-1 font-mono">B2B SOVEREIGN MARKET</span>
+            </div>
+          </a>
+
+          {/* Nav Links */}
+          <nav className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-wider text-[#A0A0A0]">
+            <a href="#sectors" className="hover:text-white transition-colors">Sectors Directory</a>
+            <a href="#negotiation" className="hover:text-white transition-colors">Negotiation Desk</a>
+            <a href="#trust" className="hover:text-white transition-colors">Trust Matrix</a>
+            <a href="#portal" className="hover:text-white transition-colors text-[#B21E29]">Enterprise Access</a>
+          </nav>
+
+          {/* Quick Language Toggle & Primary CTA */}
+          <div className="flex items-center gap-4">
+            <div className="flex bg-[#121214] border border-[#2D0B12] p-1 rounded-md text-xs font-bold">
+              <button 
+                onClick={() => setLang('en')} 
+                className={`px-2.5 py-1 rounded transition-colors ${lang === 'en' ? 'bg-[#B21E29] text-white' : 'text-[#A0A0A0] hover:text-white'}`}
+              >
+                EN
+              </button>
+              <button 
+                onClick={() => setLang('id')} 
+                className={`px-2.5 py-1 rounded transition-colors ${lang === 'id' ? 'bg-[#B21E29] text-white' : 'text-[#A0A0A0] hover:text-white'}`}
+              >
+                ID
+              </button>
+            </div>
+
+            <a 
+              href="#portal" 
+              className="hidden sm:inline-block bg-transparent hover:bg-neutral-900 border border-neutral-800 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-5 rounded-md transition-all duration-300"
+            >
+              Partner Sign In
+            </a>
+            <a 
+              href="#portal" 
+              className="bg-[#B21E29] hover:bg-[#D92632] text-white font-bold text-xs uppercase tracking-wider py-2.5 px-5 rounded-md glow-crimson-sm transition-all duration-300 transform hover:-translate-y-0.5"
+            >
+              {t.getStarted}
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {}
+      <section className="relative pt-16 pb-24 px-4 md:px-8 max-w-7xl mx-auto overflow-hidden">
+        {/* Subtle decorative vector watermark background (Pa'Bulu Londong motif-inspired feather lines) */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none select-none">
+          <svg width="100%" height="100%" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+            <g stroke="#B21E29" strokeWidth="2" fill="none">
+              <path d="M 100,200 C 150,150 200,300 250,200 C 300,100 350,250 400,150 C 450,50 500,200 550,100" />
+              <path d="M 100,300 C 150,250 200,400 250,300 C 300,200 350,350 400,250 C 450,150 500,300 550,200" />
+              <path d="M 100,400 C 150,350 200,500 250,400 C 300,300 350,450 400,350 C 450,250 500,400 550,300" />
+            </g>
+          </svg>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+          
+          {/* Hero Content Column */}
+          <div className="lg:col-span-7 flex flex-col gap-6 text-left">
+            <div className="inline-flex items-center gap-2.5 self-start">
+              <span className="h-[1px] w-8 bg-[#B21E29]"></span>
+              <span className="text-xs font-mono font-bold tracking-widest text-[#B21E29] uppercase">
+                Est. 2026 • Sovereign Sulawesi Trade Core
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.1]">
+              {t.heroTitle} <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FFFFFF] via-[#FFD2D6] to-[#B21E29]">
+                {t.heroSubtitle}
+              </span>
+            </h1>
+
+            <p className="text-base md:text-lg text-[#A0A0A0] max-w-2xl font-light leading-relaxed">
+              {t.heroDesc}
+            </p>
+
+            {/* Core Metrics & Value Indicators */}
+            <div className="grid grid-cols-3 gap-6 py-6 border-y border-[#2D0B12]/80 max-w-xl my-4">
+              <div>
+                <span className="block text-2xl md:text-3xl font-mono font-black text-white">$4.8M+</span>
+                <span className="block text-[10px] text-[#A0A0A0] uppercase tracking-wider mt-1">Escrow Settled</span>
+              </div>
+              <div>
+                <span className="block text-2xl md:text-3xl font-mono font-black text-white">420+</span>
+                <span className="block text-[10px] text-[#A0A0A0] uppercase tracking-wider mt-1">Audited Producers</span>
+              </div>
+              <div>
+                <span className="block text-2xl md:text-3xl font-mono font-black text-white">100%</span>
+                <span className="block text-[10px] text-[#A0A0A0] uppercase tracking-wider mt-1">Multi-Sig Locked</span>
+              </div>
+            </div>
+
+            {/* Responsive Hero Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              <a 
+                href="#portal" 
+                className="bg-gradient-to-r from-[#B21E29] to-[#4D141A] hover:from-[#D92632] hover:to-[#6E1C24] text-white font-extrabold tracking-wider uppercase text-xs py-4 px-8 rounded-lg text-center transition-all duration-300 shadow-xl glow-crimson transform hover:-translate-y-0.5"
+              >
+                {t.getStarted}
+              </a>
+              <a 
+                href="#negotiation" 
+                className="bg-[#121214] hover:bg-[#1C1C20] text-white font-bold tracking-wider uppercase text-xs py-4 px-8 rounded-lg text-center border border-[#2D0B12] hover:border-[#B21E29] transition-all duration-300"
+              >
+                {t.exploreMarket}
+              </a>
+            </div>
+          </div>
+
+          {/* Hero Visual Column: Highly Complex, Polished 2D SVG Tongkonan & Network Nodes */}
+          <div className="lg:col-span-5 flex items-center justify-center relative">
+            <div className="absolute inset-0 bg-radial-glow -z-10"></div>
+            
+            <div className="w-full max-w-[450px] aspect-square relative">
+              <svg viewBox="0 0 500 500" className="w-full h-full text-white" fill="none" stroke="currentColor">
+                
+                {/* Radial Grid & Coordinate Rings */}
+                <circle cx="250" cy="250" r="210" stroke="#1D1214" strokeWidth="1" strokeDasharray="5,5" />
+                <circle cx="250" cy="250" r="150" stroke="#2D0B12" strokeWidth="1" />
+                <circle cx="250" cy="250" r="90" stroke="#4D141A" strokeWidth="1" strokeDasharray="3,3" />
+
+                {/* Axis Guidelines */}
+                <line x1="250" y1="20" x2="250" y2="480" stroke="#222" strokeWidth="1" strokeDasharray="4,4" />
+                <line x1="20" y1="250" x2="480" y2="250" stroke="#222" strokeWidth="1" strokeDasharray="4,4" />
+
+                {/* Pulsating Network Data Paths */}
+                <path d="M 80,250 Q 250,30 420,250 Q 250,220 80,250 Z" stroke="#2D0B12" strokeWidth="2" fill="#1A0609" fillOpacity="0.1" />
+                
+                {/* Detailed Traditional Tongkonan Roof Overlay Line Art */}
+                <path 
+                  d="M 50,210 Q 250,30 450,210 Q 250,140 50,210 Z" 
+                  fill="#0E0E10" 
+                  stroke="#B21E29" 
+                  strokeWidth="4" 
+                  className="transition-all hover:stroke-red-400 cursor-pointer duration-300"
+                />
+
+                {/* Bamboo Slats / Layers of the curved roof (Passura' geometric logic) */}
+                <path d="M 90,195 Q 250,75 410,195" stroke="#4D141A" strokeWidth="2.5" />
+                <path d="M 120,181 Q 250,100 380,181" stroke="#4D141A" strokeWidth="2" />
+                <path d="M 150,166 Q 250,120 350,166" stroke="#4D141A" strokeWidth="1.5" />
+                <path d="M 180,150 Q 250,135 320,150" stroke="#4D141A" strokeWidth="1" />
+
+                {/* King Post / Central vertical post (Aring) */}
+                <line x1="250" y1="130" x2="250" y2="380" stroke="#B21E29" strokeWidth="3" />
+
+                {/* Traditional Carving Support Columns (Pillars) */}
+                <rect x="238" y="240" width="24" height="140" fill="#0C0C0E" stroke="#4D141A" strokeWidth="2" />
+                
+                {/* Triangular Support Pillars of the dynamic base */}
+                <line x1="170" y1="210" x2="238" y2="280" stroke="#2D0B12" strokeWidth="2.5" />
+                <line x1="330" y1="210" x2="262" y2="280" stroke="#2D0B12" strokeWidth="2.5" />
+                <line x1="120" y1="360" x2="380" y2="360" stroke="#2D0B12" strokeWidth="3" />
+                <line x1="150" y1="390" x2="350" y2="390" stroke="#B21E29" strokeWidth="2.5" />
+
+                {/* Micro Network Nodes / Interconnection Dots */}
+                <g className="animate-pulse">
+                  <circle cx="50" cy="210" r="7" fill="#0C0C0E" stroke="#B21E29" strokeWidth="3" />
+                  <circle cx="450" cy="210" r="7" fill="#0C0C0E" stroke="#B21E29" strokeWidth="3" />
+                  <circle cx="250" cy="30" r="8" fill="#B21E29" stroke="#FFF" strokeWidth="2" />
+                </g>
+
+                {/* Dynamic Data Floating Badges (SVG embedded) */}
+                <g transform="translate(90, 310)" className="animate-bounce" style={{ animationDuration: '5s' }}>
+                  <rect x="-35" y="-15" width="70" height="30" rx="4" fill="#121214" stroke="#4D141A" strokeWidth="1.5" />
+                  <text x="0" y="4" fontSize="10" fill="#FFF" textAnchor="middle" fontFamily="monospace">ESCROW</text>
+                </g>
+
+                <g transform="translate(410, 290)" className="animate-bounce" style={{ animationDuration: '7s' }}>
+                  <rect x="-35" y="-15" width="70" height="30" rx="4" fill="#121214" stroke="#4D141A" strokeWidth="1.5" />
+                  <text x="0" y="4" fontSize="10" fill="#B21E29" textAnchor="middle" fontFamily="monospace">RFQ SECURE</text>
+                </g>
+              </svg>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {}
+      <div className="relative py-4 max-w-7xl mx-auto px-4 md:px-8">
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#2D0B12] to-transparent relative">
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-[#0C0C0E] px-8 py-1 border border-[#2D0B12] rounded-full text-[9px] tracking-widest text-[#B21E29] font-mono">
+            ❖ PA'SUSSUK CARVING MATRIX ❖
+          </div>
+        </div>
+      </div>
+
+      {}
+      <section id="sectors" className="py-20 px-4 md:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-xs uppercase font-mono tracking-widest text-[#B21E29] bg-[#1C0608] px-4 py-2 rounded-full border border-[#4D141A]">
+            {t.secTitle}
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-4">
+            {t.secSub}
+          </h2>
+        </div>
+
+        {/* Directory Split Layout: Sidebar Categories & Active Category Detail */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Tag-Based Sidebar Navigation (Suggested in PRD/Design document) */}
+          <div className="lg:col-span-4 flex flex-col gap-3">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#A0A0A0] px-2 mb-1 block">
+              Sectors Index
+            </span>
+            {SECTORS.map((sect) => {
+              const IconComponent = sect.icon;
+              const isSelected = selectedSector === sect.id;
+              return (
+                <button
+                  key={sect.id}
+                  onClick={() => setSelectedSector(sect.id)}
+                  className={`w-full text-left p-4 rounded-xl border transition-all duration-300 flex items-center justify-between ${
+                    isSelected 
+                      ? 'bg-[#121214] border-[#B21E29] shadow-md glow-crimson-sm' 
+                      : 'bg-[#121214]/40 border-neutral-900 hover:border-[#4D141A] hover:bg-[#121214]'
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                      isSelected ? 'bg-[#B21E29] text-white' : 'bg-[#1C0C0E] text-[#A0A0A0]'
+                    }`}>
+                      <IconComponent size={20} />
+                    </div>
+                    <div>
+                      <span className="text-sm font-bold text-white block">
+                        {lang === 'en' ? sect.titleEN : sect.titleID}
+                      </span>
+                      <span className="text-[11px] text-[#A0A0A0] font-mono block mt-0.5">
+                        {sect.activeTraders} Active Traders
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight size={16} className={`text-[#A0A0A0] transition-transform ${isSelected ? 'transform translate-x-1 text-[#B21E29]' : ''}`} />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Directory Core Listing Grid Area */}
+          <div className="lg:col-span-8 bg-[#121214] border border-[#2D0B12]/80 rounded-2xl p-6 md:p-8">
+            {SECTORS.map((sect) => {
+              if (sect.id !== selectedSector) return null;
+              return (
+                <div key={sect.id} className="animate-fadeIn">
+                  
+                  {/* Category Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2D0B12] pb-6 mb-6">
+                    <div>
+                      <h3 className="text-xl font-bold text-white tracking-wide">
+                        {lang === 'en' ? sect.titleEN : sect.titleID} Listings
+                      </h3>
+                      <p className="text-xs text-[#A0A0A0] mt-1">
+                        Select a wholesale item below to auto-inject its baseline prices into the Split-Screen Negotiation Desk below.
+                      </p>
+                    </div>
+                    <div className="bg-[#0C0C0E] px-4 py-2.5 rounded-lg border border-[#2D0B12] text-right">
+                      <span className="text-[10px] text-[#A0A0A0] font-mono block uppercase">Month-To-Date Volume</span>
+                      <span className="text-sm font-bold text-white font-mono">{sect.volume}</span>
+                    </div>
+                  </div>
+
+                  {/* Listings Grid */}
+                  <div className="flex flex-col gap-4">
+                    {sect.products.map((prod, idx) => (
+                      <div 
+                        key={idx}
+                        className="p-5 bg-[#0C0C0E]/70 hover:bg-[#0C0C0E] border border-neutral-900 hover:border-[#4D141A] rounded-xl transition-all duration-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                      >
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="text-sm font-extrabold text-white">{prod.name}</span>
+                            <span className="bg-[#B21E29]/15 text-[#B21E29] text-[9px] font-mono font-bold px-2 py-0.5 rounded border border-[#B21E29]/30">
+                              Direct Verified
+                            </span>
+                          </div>
+                          
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#A0A0A0] font-mono">
+                            <span>Min Order: <strong className="text-white">{prod.minOrder}</strong></span>
+                            <span>•</span>
+                            <span>Audit Score: <strong className="text-[#FFD2D6]">{prod.rating}</strong></span>
+                          </div>
+                        </div>
+
+                        {/* Interactive Injection Action */}
+                        <div className="flex items-center gap-4 shrink-0 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-[#2D0B12]">
+                          <div>
+                            <span className="text-xs text-[#A0A0A0] block text-left md:text-right">FOB Price Estimate</span>
+                            <span className="text-lg font-black text-green-400 font-mono">
+                              {prod.price} <span className="text-xs text-[#A0A0A0] font-normal">/ {prod.unit}</span>
+                            </span>
+                          </div>
+                          <a 
+                            href="#negotiation"
+                            onClick={() => {
+                              setRfqProduct(prod.name);
+                              setRfqPrice(prod.price.replace('$', ''));
+                              setRfqQuantity(prod.minOrder.replace(/[^0-9]/g, ''));
+                              setSimulationStep(0);
+                            }}
+                            className="bg-[#2D0B12] hover:bg-[#B21E29] text-white p-2.5 rounded-lg border border-[#B21E29]/40 hover:border-transparent transition-all duration-300 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
+                          >
+                            Negotiate Rate
+                            <ArrowRight size={14} />
+                          </a>
+                        </div>
+
+                      </div>
+                    ))}
+                  </div>
+
+                </div>
+              );
+            })}
+          </div>
+
+        </div>
+      </section>
+
+      {}
+      <div className="relative py-4 max-w-7xl mx-auto px-4 md:px-8">
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#2D0B12] to-transparent relative"></div>
+      </div>
+
+      {}
+      <section id="negotiation" className="py-20 px-4 md:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-xs uppercase font-mono tracking-widest text-[#B21E29] bg-[#1C0608] px-4 py-2 rounded-full border border-[#4D141A]">
+            {t.chatTitle}
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mt-4">
+            Direct Smart-Contract Settlement
+          </h2>
+          <p className="text-sm text-[#A0A0A0] mt-2">
+            {t.chatSub}
+          </p>
+        </div>
+
+        {/* Dynamic Split-Screen Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          {/* LEFT PANEL: Secure B2B Chat System (High-fidelity Mockup) */}
+          <div className="lg:col-span-6 bg-[#121214] border border-[#2D0B12] rounded-2xl flex flex-col h-[580px] overflow-hidden relative">
+            
+            {/* Chat Room Header */}
+            <div className="bg-[#1C0608] p-4 border-b border-[#2D0B12] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#2D0B12] border border-[#B21E29] flex items-center justify-center font-bold text-sm text-[#B21E29]">
+                  YR
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white block">Yunus Rombe</span>
+                    <span className="bg-[#B21E29]/20 text-[#B21E29] border border-[#B21E29]/50 text-[9px] font-mono px-2 py-0.5 rounded font-extrabold uppercase">
+                      {t.verifiedBadge}
+                    </span>
+                  </div>
+                  <span className="text-xs text-[#A0A0A0] block">Kopi Toraja Cooperative Co.</span>
+                </div>
+              </div>
+              <div className="text-right flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span className="text-[10px] font-mono text-green-400 bg-green-950/40 px-2 py-1 rounded border border-green-900/40 uppercase">
+                  Secure Chat Active
+                </span>
+              </div>
+            </div>
+
+            {/* Chat Room History Area */}
+            <div className="flex-1 p-4 overflow-y-auto custom-scrollbar flex flex-col gap-4 bg-[#0C0C0E]/85">
+              {chatLog.map((msg, i) => {
+                const isSystem = msg.sender === 'system';
+                const isBuyer = msg.sender === 'buyer';
+                
+                if (isSystem) {
+                  return (
+                    <div key={i} className="bg-green-950/30 border border-green-800/40 p-4 rounded-xl text-center font-mono text-xs text-green-300">
+                      <p className="font-bold">{msg.message}</p>
+                      <span className="text-[10px] text-green-400/70 block mt-1">{msg.time} • Secure Multi-Sig Registry ID #T-884920</span>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div 
+                    key={i} 
+                    className={`flex flex-col max-w-[85%] ${isBuyer ? 'self-end items-end' : 'self-start items-start'}`}
+                  >
+                    <span className="text-[10px] text-[#A0A0A0] mb-1 font-mono">{msg.name} • {msg.time}</span>
+                    <div className={`p-4 rounded-xl text-xs leading-relaxed ${
+                      isBuyer 
+                        ? 'bg-[#2D0B12] text-white rounded-tr-none border border-[#4D141A]' 
+                        : 'bg-[#121214] text-[#D8D8D8] rounded-tl-none border border-neutral-800'
+                    }`}>
+                      {msg.message}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Simulated Live Action inputs */}
+            <div className="bg-[#1C0608] p-4 border-t border-[#2D0B12] flex flex-col gap-3">
+              <span className="text-[10px] font-mono text-[#A0A0A0] uppercase block">
+                Quick Action: Simulate Custom Buyer Proposals
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button 
+                  onClick={() => triggerProposalUpdate('6.15', '8500', 'FOB Port of Makassar')}
+                  disabled={isLocked}
+                  className="bg-[#121214] hover:bg-[#202025] text-white p-2 text-xs font-semibold rounded border border-neutral-800 hover:border-[#B21E29] transition-all disabled:opacity-50"
+                >
+                  Offer $6.15/kg
+                </button>
+                <button 
+                  onClick={() => triggerProposalUpdate('6.30', '15000', 'CIF Hamburg')}
+                  disabled={isLocked}
+                  className="bg-[#121214] hover:bg-[#202025] text-white p-2 text-xs font-semibold rounded border border-neutral-800 hover:border-[#B21E29] transition-all disabled:opacity-50"
+                >
+                  Offer $6.30 CIF
+                </button>
+                <button 
+                  onClick={() => triggerProposalUpdate('6.05', '20000', 'FOB Makassar')}
+                  disabled={isLocked}
+                  className="bg-[#121214] hover:bg-[#202025] text-white p-2 text-xs font-semibold rounded border border-neutral-800 hover:border-[#B21E29] transition-all disabled:opacity-50"
+                >
+                  Offer $6.05 (20t)
+                </button>
+                <button 
+                  onClick={resetNegotiation}
+                  className="bg-neutral-900 hover:bg-neutral-800 text-white p-2 text-xs font-semibold rounded border border-neutral-800 transition-all"
+                >
+                  Reset Demo
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          {/* RIGHT PANEL: Live Order Book / Invoice Builder (Suggested in PRD/Design doc) */}
+          <div className="lg:col-span-6 bg-[#121214] border border-[#2D0B12] rounded-2xl flex flex-col h-[580px] overflow-hidden relative">
+            
+            {/* Order Book Header & Tab selector */}
+            <div className="bg-[#1C0608] p-2 border-b border-[#2D0B12] flex items-center justify-between">
+              <div className="flex bg-[#0C0C0E] p-1 rounded-md border border-neutral-800">
+                <button 
+                  onClick={() => setActiveTab('live-order')}
+                  className={`px-4 py-1.5 rounded text-xs font-bold transition-all uppercase ${
+                    activeTab === 'live-order' ? 'bg-[#2D0B12] text-white' : 'text-[#A0A0A0] hover:text-white'
+                  }`}
+                >
+                  Invoice Builder
+                </button>
+                <button 
+                  onClick={() => setActiveTab('terms')}
+                  className={`px-4 py-1.5 rounded text-xs font-bold transition-all uppercase ${
+                    activeTab === 'terms' ? 'bg-[#2D0B12] text-white' : 'text-[#A0A0A0] hover:text-white'
+                  }`}
+                >
+                  Legal Clauses
+                </button>
+              </div>
+              <span className="text-[11px] font-mono text-[#A0A0A0] uppercase pr-2">
+                Order: #TORA-2026-X11
+              </span>
+            </div>
+
+            {/* TAB CONTENT: Interactive Invoice Ledger Builder */}
+            {activeTab === 'live-order' && (
+              <div className="flex-1 p-6 flex flex-col justify-between bg-[#0C0C0E]/90">
+                
+                {/* Ledger Table Info */}
+                <div className="flex flex-col gap-4">
+                  
+                  <div className="border-b border-[#2D0B12] pb-4">
+                    <span className="text-[10px] font-mono text-[#B21E29] uppercase tracking-widest block">SECURE DIRECT ESCROW BILLING</span>
+                    <h4 className="text-lg font-black text-white mt-1">Cryptographic Draft Agreement</h4>
+                  </div>
+
+                  <div className="flex flex-col gap-3 font-mono text-xs">
+                    
+                    <div className="flex items-center justify-between py-2 border-b border-neutral-900">
+                      <span className="text-[#A0A0A0]">PRODUCER COOP:</span>
+                      <span className="text-white font-bold">Kopi Toraja Cooperative Corp</span>
+                    </div>
+
+                    <div className="flex items-center justify-between py-2 border-b border-neutral-900">
+                      <span className="text-[#A0A0A0]">PRODUCT:</span>
+                      <input 
+                        type="text" 
+                        value={rfqProduct}
+                        onChange={(e) => setRfqProduct(e.target.value)}
+                        disabled={isLocked}
+                        className="bg-[#121214] border border-neutral-800 rounded px-2.5 py-1 text-white text-right font-sans focus:outline-none focus:border-[#B21E29] max-w-[200px]"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between py-2 border-b border-neutral-900">
+                      <span className="text-[#A0A0A0]">SPECIFIED QUANTITY:</span>
+                      <div className="flex items-center gap-1.5">
+                        <input 
+                          type="number" 
+                          value={rfqQuantity}
+                          onChange={(e) => setRfqQuantity(e.target.value)}
+                          disabled={isLocked}
+                          className="bg-[#121214] border border-neutral-800 rounded px-2.5 py-1 text-white text-right max-w-[100px] focus:outline-none focus:border-[#B21E29]"
+                        />
+                        <span className="text-[#A0A0A0]">kg</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between py-2 border-b border-neutral-900">
+                      <span className="text-[#A0A0A0]">FOB BASE RATE:</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[#A0A0A0]">$</span>
+                        <input 
+                          type="text" 
+                          value={rfqPrice}
+                          onChange={(e) => setRfqPrice(e.target.value)}
+                          disabled={isLocked}
+                          className="bg-[#121214] border border-neutral-800 rounded px-2.5 py-1 text-white text-right max-w-[100px] focus:outline-none focus:border-[#B21E29]"
+                        />
+                        <span className="text-[#A0A0A0]">/ kg</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between py-2 border-b border-neutral-900">
+                      <span className="text-[#A0A0A0]">LOGISTICS ROUTING:</span>
+                      <input 
+                        type="text" 
+                        value={rfqTerms}
+                        onChange={(e) => setRfqTerms(e.target.value)}
+                        disabled={isLocked}
+                        className="bg-[#121214] border border-neutral-800 rounded px-2.5 py-1 text-white text-right font-sans focus:outline-none focus:border-[#B21E29] max-w-[180px]"
+                      />
+                    </div>
+
+                    {/* Aggregate total */}
+                    <div className="flex items-center justify-between py-3 border-b-2 border-[#2D0B12] mt-2 bg-[#1C0608]/40 p-2.5 rounded">
+                      <span className="text-[#B21E29] font-bold">TOTAL ESCROW DEPOSIT:</span>
+                      <span className="text-lg font-black text-green-400">
+                        {((parseFloat(rfqPrice) || 0) * (parseFloat(rfqQuantity) || 0)).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}
+                      </span>
+                    </div>
+
+                  </div>
+
+                </div>
+
+                {/* Secure Seal Actions */}
+                <div className="mt-6 flex flex-col gap-3">
+                  {!isLocked ? (
+                    <button 
+                      onClick={lockSmartContract}
+                      className="w-full bg-[#B21E29] hover:bg-[#D92632] text-white font-extrabold uppercase tracking-widest text-xs py-4 px-6 rounded-xl transition-all duration-300 glow-crimson flex items-center justify-center gap-2"
+                    >
+                      <Lock size={15} />
+                      Lock & Sign Cryptographic Escrow
+                    </button>
+                  ) : (
+                    <div className="bg-green-950/40 border border-green-800/40 p-4 rounded-xl text-center">
+                      <div className="flex items-center justify-center gap-2 text-green-400 font-bold text-sm">
+                        <CheckCircle2 size={18} />
+                        CONTRACT COMMITTED TO THE BLOCK
+                      </div>
+                      <p className="text-[10px] text-green-300/80 font-mono mt-1">
+                        Deposit Vault 0x99A...FEE2 registered. Settlement authorized under ID-Trade protocols.
+                      </p>
+                    </div>
+                  )}
+                  <p className="text-[10px] text-[#A0A0A0] text-center font-mono leading-relaxed">
+                    By confirming, you execute a valid corporate Letter of Intent. Escrow parameters are checked via automated maritime cargo triggers.
+                  </p>
+                </div>
+
+              </div>
+            )}
+
+            {/* TAB CONTENT: Regulatory & Escrow Policy Info */}
+            {activeTab === 'terms' && (
+              <div className="flex-1 p-6 flex flex-col justify-between bg-[#0C0C0E]/90 text-xs">
+                <div className="flex flex-col gap-4">
+                  <div className="border-b border-[#2D0B12] pb-3">
+                    <h4 className="text-sm font-bold text-white uppercase tracking-wider">Governing Cargo Legal Framework</h4>
+                    <p className="text-[11px] text-[#A0A0A0]">Toraja Trading platform compliance guidelines.</p>
+                  </div>
+
+                  <div className="flex flex-col gap-3 leading-relaxed text-[#D8D8D8]">
+                    <p>
+                      <strong className="text-white">1. Multi-Sig Vaults:</strong> All transaction values negotiated are parked in bank-backed escrow systems managed by PT Toraja Trading Nusantara and domestic custody partners.
+                    </p>
+                    <p>
+                      <strong className="text-white">2. Shipping Verification:</strong> Cargoes are verified at Port of Makassar by SGS International or approved maritime surveyors prior to final multi-sig wallet dispatch to the producer.
+                    </p>
+                    <p>
+                      <strong className="text-white">3. Arbitration:</strong> Local disputes are routed through the Indonesian Commodity Futures Trading Regulatory Agency (Bappebti) matching strict corporate rules.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-[#121214] p-4 rounded-xl border border-[#2D0B12] text-center font-mono text-[10px] text-[#A0A0A0]">
+                  System Escrow Hash Verification Code: <br />
+                  <span className="text-[#B21E29] font-bold">SHA-256: 09F88A...11BB0089</span>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+        </div>
+      </section>
+
+      {}
+      <div className="relative py-4 max-w-7xl mx-auto px-4 md:px-8">
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#2D0B12] to-transparent relative"></div>
+      </div>
+
+      {}
+      <section id="trust" className="py-20 px-4 md:px-8 max-w-7xl mx-auto relative z-10">
+        
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-xs uppercase font-mono tracking-widest text-[#B21E29] bg-[#1C0608] px-4 py-2 rounded-full border border-[#4D141
